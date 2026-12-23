@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 cask "fncaps" do
-  version "0.9.4"
-  sha256 "c09c4a863acb9c50689ae3b87b3a6ada8e294a4a6e1660c5e4e77a5be303082e"
+  version "0.9.5"
+  sha256 "aabfcc995e757990bc8041fe3aa1e5c0bd3e1afe123a44939a4a2d3018beb717"
 
   url "https://github.com/Seo650/FnCaps/releases/download/v#{version}/FnCaps-#{version}.zip"
   name "FnCaps"
@@ -14,6 +14,12 @@ cask "fncaps" do
 
   app "FnCaps.app"
 
+  postflight_steps do
+    run "/usr/bin/xattr",
+        args:         ["-dr", "com.apple.quarantine", "{{appdir}}/FnCaps.app"],
+        must_succeed: false
+  end
+
   uninstall quit: "io.github.seo650.fncaps"
 
   zap trash: [
@@ -22,8 +28,9 @@ cask "fncaps" do
   ]
 
   caveats <<~EOS
-    FnCaps is self-signed and not notarized by Apple. On first launch macOS will block it:
-    open System Settings > Privacy & Security and click "Open Anyway".
+    FnCaps is self-signed and not notarized by Apple.
+    Installation removes the macOS quarantine attribute from FnCaps.app so macOS does not prompt for Open Anyway.
+    If macOS still blocks the app, open System Settings > Privacy & Security and click "Open Anyway".
     Accessibility permission is required. Updates are installed from inside the app.
     If Caps Lock stops working after a crash: hidutil property --set '{"UserKeyMapping":[]}'
   EOS
